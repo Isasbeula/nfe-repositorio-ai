@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # Serviço do Banco de Dados
+  mysql-db:
+    image: mysql:8.0
+    container_name: nf-erp-mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: nf_erp_ai
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # Serviço Backend c/ agentes
+  backend-api:
+    build: ./backend
+    container_name: nf-erp-backend
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      - DB_HOST=mysql-db
+      - DB_PORT=3306
+      - DB_USER=root
+      - DB_PASS=root
+      - DB_NAME=nf_erp_ai
+      - OPENAI_API_KEY=SUA_CHAVE_AQUI
+    depends_on:
+      - mysql-db
+
+volumes:
+  mysql_data:
